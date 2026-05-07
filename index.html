@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSYCHE — MBTI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #4a0828;
+    --bg2: #5c0f35;
+    --bg3: #6b1642;
+    --surface: #7a1d4e;
+    --surface2: #8a2559;
+    --border: rgba(255,255,255,0.12);
+    --border2: rgba(255,255,255,0.22);
+    --text: #fff0f6;
+    --text2: #f0a8cc;
+    --text3: #c06090;
+    --accent: #fda4cf;
+    --accent2: #ec4899;
+    --accent-soft: rgba(253,164,207,0.18);
+    --teal: #67e8f9;
+    --teal-soft: rgba(103,232,249,0.12);
+    --pink: #fda4cf;
+    --pink-soft: rgba(253,164,207,0.15);
+    --amber: #fde68a;
+    --red: #fca5a5;
+    --green: #86efac;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(253,164,207,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(253,164,207,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events:none; z-index:0;
+  }
+
+  .app { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:0 24px 80px; }
+
+  /* NAV */
+  nav {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 28px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight:300; letter-spacing:8px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .nav-tabs { display:flex; gap:4px; }
+  .nav-tab {
+    padding: 8px 16px; border-radius:20px;
+    font-size:13px; font-weight:300; letter-spacing:0.5px;
+    cursor:pointer; transition:all 0.2s;
+    color: var(--text2); background:transparent; border:none;
+    font-family: 'Outfit', sans-serif;
+  }
+  .nav-tab.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  /* PAGES */
+  .page { display:none; animation: fadeIn 0.4s ease; }
+  .page.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HERO */
+  .hero { text-align:center; padding: 40px 0 60px; }
+  .hero-tag {
+    display:inline-block; font-family:'DM Mono',monospace;
+    font-size:11px; letter-spacing:3px; color: var(--accent);
+    border: 1px solid rgba(167,139,250,0.3); padding:6px 16px;
+    border-radius:20px; margin-bottom:28px;
+  }
+  .hero h1 {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(48px,8vw,80px); font-weight:300;
+    line-height:1.1; letter-spacing:2px; margin-bottom:20px;
+  }
+  .hero h1 em { font-style:italic; color: var(--accent); }
+  .hero p { font-size:16px; color:var(--text2); font-weight:300; max-width:440px; margin:0 auto 36px; line-height:1.7; }
+  .btn-primary {
+    display:inline-flex; align-items:center; gap:10px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color:#fff; border:none; padding:14px 32px;
+    border-radius:40px; font-size:14px; font-weight:400;
+    cursor:pointer; transition:all 0.3s; letter-spacing:1px;
+    font-family:'Outfit',sans-serif;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(167,139,250,0.3); }
+  .btn-secondary {
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; color:var(--text2);
+    border: 1px solid var(--border2); padding:12px 28px;
+    border-radius:40px; font-size:14px; cursor:pointer;
+    transition:all 0.2s; font-family:'Outfit',sans-serif;
+  }
+  .btn-secondary:hover { color:var(--text); border-color:var(--border); }
+  .hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+  /* STATS ROW */
+  .stats-row {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background: var(--border); border-radius:16px; overflow:hidden;
+    margin-top:60px;
+  }
+  .stat { background:var(--surface); padding:24px; text-align:center; }
+  .stat-num { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:300; color:var(--accent); }
+  .stat-label { font-size:12px; color:var(--text3); letter-spacing:1px; margin-top:4px; }
+
+  /* TEST PAGE */
+  .test-header { text-align:center; margin-bottom:40px; }
+  .test-header h2 { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:300; margin-bottom:12px; }
+  .test-header p { color:var(--text2); font-size:15px; font-weight:300; }
+
+  .progress-bar-wrap { height:2px; background:var(--border); border-radius:2px; margin-bottom:48px; overflow:hidden; }
+  .progress-bar { height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:2px; transition:width 0.4s ease; }
+
+  .question-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:40px; max-width:680px; margin:0 auto;
+  }
+  .q-dim {
+    font-family:'DM Mono',monospace; font-size:11px;
+    letter-spacing:2px; color:var(--accent); margin-bottom:16px;
+  }
+  .q-num { font-size:13px; color:var(--text3); margin-bottom:16px; font-weight:300; }
+  .q-text {
+    font-family:'Cormorant Garamond',serif;
+    font-size:26px; font-weight:300; line-height:1.4;
+    margin-bottom:36px;
+  }
+  .options { display:flex; flex-direction:column; gap:12px; }
+  .option {
+    display:flex; align-items:center; gap:16px;
+    padding:16px 20px; border-radius:12px;
+    border: 1px solid var(--border); background:var(--bg3);
+    cursor:pointer; transition:all 0.2s;
+  }
+  .option:hover { border-color:rgba(167,139,250,0.3); background:var(--accent-soft); }
+  .option.selected { border-color:var(--accent); background:var(--accent-soft); }
+  .option-letter {
+    width:32px; height:32px; border-radius:50%;
+    border: 1px solid var(--border2); display:flex;
+    align-items:center; justify-content:center;
+    font-family:'DM Mono',monospace; font-size:12px;
+    color:var(--text3); flex-shrink:0;
+    transition:all 0.2s;
+  }
+  .option.selected .option-letter { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .option-text { font-size:15px; font-weight:300; line-height:1.5; }
+  .q-nav { display:flex; justify-content:space-between; align-items:center; margin-top:28px; max-width:680px; margin-left:auto; margin-right:auto; }
+  .btn-nav {
+    padding:10px 24px; border-radius:20px;
+    border: 1px solid var(--border2); background:transparent;
+    color:var(--text2); font-size:13px; cursor:pointer;
+    transition:all 0.2s; font-family:'Outfit',sans-serif;
+  }
+  .btn-nav:hover { color:var(--text); border-color:var(--border); }
+  .btn-nav.primary { background:var(--accent-soft); color:var(--accent); border-color:rgba(167,139,250,0.3); }
+
+  /* RESULT PAGE */
+  .result-hero { text-align:center; padding:40px 0; }
+  .mbti-badge {
+    display:inline-block;
+    font-family:'Cormorant Garamond',serif;
+    font-size:72px; font-weight:300; letter-spacing:8px;
+    line-height:1;
+  }
+  .result-type-name {
+    font-family:'Cormorant Garamond',serif;
+    font-size:28px; font-style:italic; font-weight:300;
+    color:var(--accent); margin:12px 0 20px;
+  }
+  .result-tagline { font-size:16px; color:var(--text2); font-weight:300; max-width:500px; margin:0 auto; line-height:1.7; }
+
+  .traits-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:40px 0; }
+  .trait-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 24px; }
+  .trait-label { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--text3); margin-bottom:8px; }
+  .trait-bar-wrap { height:3px; background:var(--bg3); border-radius:3px; margin:8px 0 6px; }
+  .trait-bar { height:100%; border-radius:3px; transition:width 1s ease; }
+  .trait-values { display:flex; justify-content:space-between; font-size:12px; }
+  .trait-values span:first-child { color:var(--text2); }
+  .trait-values span:last-child { color:var(--text3); }
+
+  .ai-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:32px; margin:24px 0;
+  }
+  .ai-section-header {
+    display:flex; align-items:center; gap:12px; margin-bottom:20px;
+  }
+  .ai-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--accent-soft); color:var(--accent);
+    font-family:'DM Mono',monospace; font-size:10px;
+    letter-spacing:2px; padding:5px 12px; border-radius:20px;
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+  .ai-content { font-size:15px; font-weight:300; line-height:1.8; color:var(--text2); }
+  .ai-loading { display:flex; gap:8px; align-items:center; color:var(--text3); font-size:14px; }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:pulse 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay:0.2s; }
+  .dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes pulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+
+  /* TYPES PAGE */
+  .types-filter {
+    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px;
+  }
+  .filter-btn {
+    padding:7px 18px; border-radius:20px;
+    border: 1px solid var(--border); background:transparent;
+    color:var(--text3); font-size:13px; cursor:pointer;
+    transition:all 0.2s; font-family:'Outfit',sans-serif;
+  }
+  .filter-btn.active { background:var(--accent-soft); color:var(--accent); border-color:rgba(167,139,250,0.3); }
+  .types-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .type-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:20px; cursor:pointer;
+    transition:all 0.25s; position:relative; overflow:hidden;
+  }
+  .type-card::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent 60%, var(--card-accent, rgba(167,139,250,0.05)));
+    pointer-events:none;
+  }
+  .type-card:hover { border-color:var(--border2); transform:translateY(-2px); background:var(--surface2); }
+  .type-card-code { font-family:'DM Mono',monospace; font-size:20px; font-weight:400; color:var(--accent); margin-bottom:6px; }
+  .type-card-name { font-size:13px; color:var(--text2); font-weight:300; margin-bottom:4px; }
+  .type-card-role { font-size:11px; color:var(--text3); letter-spacing:1px; }
+  .type-group-tag {
+    position:absolute; top:12px; right:12px;
+    font-size:10px; letter-spacing:1px; padding:3px 8px;
+    border-radius:10px;
+  }
+
+  /* TYPE DETAIL MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.8); z-index:100;
+    align-items:center; justify-content:center; padding:24px;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+  .modal {
+    background:var(--bg2); border:1px solid var(--border2);
+    border-radius:24px; max-width:580px; width:100%;
+    max-height:85vh; overflow-y:auto; padding:40px;
+  }
+  .modal-close {
+    float:right; background:var(--surface); border:none;
+    width:32px; height:32px; border-radius:50%;
+    cursor:pointer; color:var(--text2); font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    margin-left:16px;
+  }
+  .modal h2 { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:300; }
+  .modal h3 { font-family:'Cormorant Garamond',serif; font-size:22px; font-style:italic; color:var(--accent); margin:4px 0 16px; }
+  .modal p { font-size:14px; color:var(--text2); font-weight:300; line-height:1.8; }
+  .trait-pills { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+  .pill {
+    padding:5px 14px; border-radius:20px;
+    font-size:12px; font-weight:300;
+  }
+  .modal-section { margin-top:24px; padding-top:24px; border-top:1px solid var(--border); }
+  .modal-section h4 { font-size:12px; letter-spacing:2px; color:var(--text3); margin-bottom:12px; font-weight:400; }
+  .compat-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .compat-chip {
+    padding:4px 12px; border-radius:12px; font-size:13px;
+    font-family:'DM Mono',monospace; font-weight:300;
+    border: 1px solid var(--border);
+  }
+  .compat-chip.great { color:var(--teal); border-color:rgba(45,212,191,0.2); background:var(--teal-soft); }
+  .compat-chip.good { color:var(--amber); border-color:rgba(251,191,36,0.2); background:rgba(251,191,36,0.08); }
+  .compat-chip.challenge { color:var(--text3); }
+
+  /* COMPAT PAGE */
+  .compat-selectors {
+    display:flex; gap:20px; align-items:center;
+    margin-bottom:40px; flex-wrap:wrap;
+  }
+  .compat-select-wrap { flex:1; min-width:200px; }
+  .compat-select-wrap label { display:block; font-size:12px; letter-spacing:2px; color:var(--text3); margin-bottom:8px; }
+  .compat-select {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    color:var(--text); padding:12px 16px; border-radius:12px;
+    font-size:14px; cursor:pointer; font-family:'Outfit',sans-serif;
+    appearance:none;
+  }
+  .compat-select:focus { outline:none; border-color:rgba(167,139,250,0.4); }
+  .compat-vs {
+    font-family:'Cormorant Garamond',serif;
+    font-size:32px; font-style:italic; color:var(--text3);
+    flex-shrink:0; margin-top:20px;
+  }
+  .compat-result {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:40px; text-align:center;
+    min-height:300px;
+  }
+  .compat-score { font-family:'Cormorant Garamond',serif; font-size:80px; font-weight:300; line-height:1; }
+  .compat-label { font-size:14px; font-weight:300; color:var(--text2); margin:8px 0 24px; }
+  .compat-ring {
+    width:120px; height:120px; margin:0 auto 24px;
+    position:relative;
+  }
+  .compat-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .compat-ring-text {
+    position:absolute; inset:0; display:flex;
+    align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300;
+  }
+  .compat-tags { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+  .compat-tag {
+    padding:6px 16px; border-radius:20px; font-size:13px; font-weight:300;
+  }
+  .compat-desc { font-size:14px; font-weight:300; color:var(--text2); line-height:1.8; max-width:480px; margin:0 auto; }
+
+  @media(max-width:600px) {
+    .types-grid { grid-template-columns:repeat(2,1fr); }
+    .traits-grid { grid-template-columns:1fr; }
+    .stats-row { grid-template-columns:repeat(2,1fr); }
+    .compat-selectors { flex-direction:column; }
+    .compat-vs { margin:0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="logo">PSY<span>C</span>HE</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('home')">홈</button>
+      <button class="nav-tab" onclick="showPage('test')">테스트</button>
+      <button class="nav-tab" onclick="showPage('types')">유형</button>
+      <button class="nav-tab" onclick="showPage('compat')">궁합</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-tag">PERSONALITY INTELLIGENCE</div>
+      <h1>당신의 <em>내면</em>을<br>탐구하세요</h1>
+      <p>16가지 성격 유형으로 자신을 더 깊이 이해하고, AI 분석으로 맞춤형 인사이트를 얻으세요.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('test')">✦ 테스트 시작하기</button>
+        <button class="btn-secondary" onclick="showPage('types')">유형 탐색 →</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">16</div><div class="stat-label">PERSONALITY TYPES</div></div>
+      <div class="stat"><div class="stat-num">48</div><div class="stat-label">QUESTIONS</div></div>
+      <div class="stat"><div class="stat-num">AI</div><div class="stat-label">POWERED ANALYSIS</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">INSIGHTS</div></div>
+    </div>
+  </div>
+
+  <!-- TEST PAGE -->
+  <div class="page" id="page-test">
+    <div id="test-content">
+      <div class="test-header">
+        <h2>성격 유형 테스트</h2>
+        <p>각 질문에 솔직하게 답해주세요. 총 12개의 질문입니다.</p>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:8%"></div>
+      </div>
+      <div class="question-card" id="question-card">
+        <div class="q-dim" id="q-dim"></div>
+        <div class="q-num" id="q-num"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options"></div>
+      </div>
+      <div class="q-nav">
+        <button class="btn-nav" onclick="prevQ()" id="btn-prev">← 이전</button>
+        <button class="btn-nav primary" onclick="nextQ()" id="btn-next">다음 →</button>
+      </div>
+    </div>
+    <div id="result-content" style="display:none">
+      <!-- filled dynamically -->
+    </div>
+  </div>
+
+  <!-- TYPES PAGE -->
+  <div class="page" id="page-types">
+    <div style="margin-bottom:32px">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;margin-bottom:8px">16가지 성격 유형</h2>
+      <p style="color:var(--text2);font-size:15px;font-weight:300">각 유형을 클릭해 상세 정보와 궁합을 확인하세요</p>
+    </div>
+    <div class="types-filter">
+      <button class="filter-btn active" onclick="filterTypes('all',this)">전체</button>
+      <button class="filter-btn" onclick="filterTypes('analyst',this)">분석가</button>
+      <button class="filter-btn" onclick="filterTypes('diplomat',this)">외교관</button>
+      <button class="filter-btn" onclick="filterTypes('sentinel',this)">관리자</button>
+      <button class="filter-btn" onclick="filterTypes('explorer',this)">탐험가</button>
+    </div>
+    <div class="types-grid" id="types-grid"></div>
+  </div>
+
+  <!-- COMPAT PAGE -->
+  <div class="page" id="page-compat">
+    <div style="margin-bottom:36px">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;margin-bottom:8px">유형 간 궁합</h2>
+      <p style="color:var(--text2);font-size:15px;font-weight:300">두 유형을 선택해 관계 궁합을 알아보세요</p>
+    </div>
+    <div class="compat-selectors">
+      <div class="compat-select-wrap">
+        <label>첫 번째 유형</label>
+        <select class="compat-select" id="compat-a" onchange="calcCompat()">
+          <option value="">유형 선택</option>
+        </select>
+      </div>
+      <div class="compat-vs">vs</div>
+      <div class="compat-select-wrap">
+        <label>두 번째 유형</label>
+        <select class="compat-select" id="compat-b" onchange="calcCompat()">
+          <option value="">유형 선택</option>
+        </select>
+      </div>
+    </div>
+    <div class="compat-result" id="compat-result">
+      <p style="color:var(--text3);font-size:15px;font-weight:300;padding-top:80px">두 가지 유형을 선택하면<br>궁합 분석이 표시됩니다</p>
+    </div>
+  </div>
+</div>
+
+<!-- TYPE DETAIL MODAL -->
+<div class="modal-overlay" id="type-modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+const MBTI_TYPES = {
+  INTJ: { name:"전략가", role:"분석가", group:"analyst", color:"var(--accent)", bg:"var(--accent-soft)",
+    desc:"독립적이고 통찰력 있는 전략가. 장기적 목표를 향해 체계적으로 움직이며, 높은 기준을 스스로에게 부과한다.",
+    traits:["결단력","창의적","독립적","완벽주의"],
+    great:["ENTP","ENFP"], good:["INFP","ENTJ"], challenge:["ESFJ","ISFJ"] },
+  INTP: { name:"논리술사", role:"분석가", group:"analyst", color:"var(--accent)", bg:"var(--accent-soft)",
+    desc:"탐구적이고 논리적인 사색가. 이론과 아이디어를 즐기며, 복잡한 개념을 분석하는 데 탁월하다.",
+    traits:["분석적","독창적","개방적","객관적"],
+    great:["ENTJ","ESTJ"], good:["ENTP","INFJ"], challenge:["ESFJ","ESTJ"] },
+  ENTJ: { name:"통솔자", role:"분석가", group:"analyst", color:"var(--accent)", bg:"var(--accent-soft)",
+    desc:"타고난 리더. 명확한 비전을 가지고 팀을 이끌며, 목표 달성을 위해 효율적으로 조직을 움직인다.",
+    traits:["리더십","자신감","결단력","전략적"],
+    great:["INTP","ISTP"], good:["INTJ","ENTP"], challenge:["INFP","ISFP"] },
+  ENTP: { name:"변론가", role:"분석가", group:"analyst", color:"var(--accent)", bg:"var(--accent-soft)",
+    desc:"지적 호기심이 넘치는 혁신가. 아이디어를 즐기고 토론을 좋아하며, 기존 관습에 도전한다.",
+    traits:["혁신적","논쟁적","호기심","유연성"],
+    great:["INTJ","INFJ"], good:["ENTJ","ENFJ"], challenge:["ISFJ","ISTJ"] },
+  INFJ: { name:"옹호자", role:"외교관", group:"diplomat", color:"var(--teal)", bg:"var(--teal-soft)",
+    desc:"깊은 통찰과 강한 원칙을 가진 이상주의자. 타인을 돕는 데서 의미를 찾으며, 섬세한 공감 능력을 지닌다.",
+    traits:["통찰력","공감","원칙적","비전"],
+    great:["ENFP","ENTP"], good:["INFP","INTJ"], challenge:["ESTP","ISTP"] },
+  INFP: { name:"중재자", role:"외교관", group:"diplomat", color:"var(--teal)", bg:"var(--teal-soft)",
+    desc:"이상적이고 감수성 풍부한 몽상가. 자신의 가치관에 충실하며, 세상을 더 나은 곳으로 만들고 싶어한다.",
+    traits:["이상주의","공감","창의적","진정성"],
+    great:["ENFJ","ENTJ"], good:["INFJ","ISFJ"], challenge:["ESTJ","ENTJ"] },
+  ENFJ: { name:"선도자", role:"외교관", group:"diplomat", color:"var(--teal)", bg:"var(--teal-soft)",
+    desc:"카리스마 있는 영감을 주는 리더. 타인의 성장을 돕는 데 헌신하며, 뛰어난 소통 능력을 지닌다.",
+    traits:["카리스마","공감","이타적","열정적"],
+    great:["INFP","ISFP"], good:["ENFP","INFJ"], challenge:["ISTP","ESTP"] },
+  ENFP: { name:"활동가", role:"외교관", group:"diplomat", color:"var(--teal)", bg:"var(--teal-soft)",
+    desc:"자유로운 영혼의 낙천주의자. 창의적이고 사교적이며, 인간관계에서 진정한 연결을 추구한다.",
+    traits:["열정적","창의적","사교적","직관적"],
+    great:["INTJ","INFJ"], good:["ENFJ","ENTP"], challenge:["ISTJ","ISFJ"] },
+  ISTJ: { name:"청렴결백한 논리주의자", role:"관리자", group:"sentinel", color:"var(--amber)", bg:"rgba(251,191,36,0.08)",
+    desc:"신뢰할 수 있는 책임감의 화신. 규칙과 전통을 중시하며, 맡은 일을 끝까지 완수하는 성실한 성격이다.",
+    traits:["책임감","신뢰성","체계적","인내력"],
+    great:["ESFP","ESTP"], good:["ISFJ","ESTJ"], challenge:["ENFP","ENTP"] },
+  ISFJ: { name:"수호자", role:"관리자", group:"sentinel", color:"var(--amber)", bg:"rgba(251,191,36,0.08)",
+    desc:"따뜻하고 헌신적인 보호자. 사랑하는 이들을 위해 묵묵히 헌신하며, 공동체의 안정을 추구한다.",
+    traits:["헌신적","배려심","신중함","실용적"],
+    great:["ESFP","ESTP"], good:["ISTJ","ISFP"], challenge:["ENTP","ENTJ"] },
+  ESTJ: { name:"경영자", role:"관리자", group:"sentinel", color:"var(--amber)", bg:"rgba(251,191,36,0.08)",
+    desc:"질서와 효율의 관리자. 명확한 목표와 체계 속에서 탁월한 조직력을 발휘하는 타고난 관리자이다.",
+    traits:["조직력","결단력","책임감","실용적"],
+    great:["ISFP","ISTP"], good:["ISTJ","ESFJ"], challenge:["INFP","INTP"] },
+  ESFJ: { name:"집정관", role:"관리자", group:"sentinel", color:"var(--amber)", bg:"rgba(251,191,36,0.08)",
+    desc:"배려 깊은 사교적 인물. 타인의 감정에 민감하고, 조화로운 환경을 만드는 데 탁월한 능력을 보인다.",
+    traits:["배려심","사교적","충성심","협력적"],
+    great:["ISFP","ISTP"], good:["ESFP","ISFJ"], challenge:["INTP","INTJ"] },
+  ISTP: { name:"만능재주꾼", role:"탐험가", group:"explorer", color:"var(--pink)", bg:"var(--pink-soft)",
+    desc:"논리적이고 실용적인 문제 해결사. 조용히 관찰하다가 필요할 때 직접 행동하는 냉철한 현실주의자이다.",
+    traits:["실용적","논리적","적응력","자율성"],
+    great:["ESTJ","ESFJ"], good:["ISTJ","ISTP"], challenge:["ENFJ","INFJ"] },
+  ISFP: { name:"모험가", role:"탐험가", group:"explorer", color:"var(--pink)", bg:"var(--pink-soft)",
+    desc:"온화하고 감각적인 예술가. 현재 순간에 충실하며, 자신만의 방식으로 세상에 아름다움을 표현한다.",
+    traits:["감수성","유연성","온화함","현재지향"],
+    great:["ESTJ","ESFJ"], good:["ISFJ","ESFP"], challenge:["ENTJ","ESTJ"] },
+  ESTP: { name:"사업가", role:"탐험가", group:"explorer", color:"var(--pink)", bg:"var(--pink-soft)",
+    desc:"에너지 넘치는 행동파. 현재에 집중하며 리스크를 즐기고, 빠른 판단력으로 상황을 돌파한다.",
+    traits:["행동지향","사교적","현실적","관찰력"],
+    great:["ISFJ","ISTJ"], good:["ESFP","ISTP"], challenge:["INFJ","INTJ"] },
+  ESFP: { name:"연예인", role:"탐험가", group:"explorer", color:"var(--pink)", bg:"var(--pink-soft)",
+    desc:"자유로운 엔터테이너. 삶의 즐거움을 만끽하고 주변 사람들을 행복하게 만드는 에너지가 넘친다.",
+    traits:["활발함","낙천적","사교적","즉흥적"],
+    great:["ISFJ","ISTJ"], good:["ISFP","ESTP"], challenge:["INTJ","INFJ"] }
+};
+
+const QUESTIONS = [
+  { dim:"E vs I", text:"파티나 모임에서 나는...", a:{text:"처음 보는 사람에게도 먼저 말을 걸고 즐긴다",val:"E"}, b:{text:"아는 사람 몇 명과 조용히 이야기하는 걸 선호한다",val:"I"} },
+  { dim:"E vs I", text:"긴 주말이 끝난 후 나는...", a:{text:"사람들을 많이 만나 에너지가 충전되어 있다",val:"E"}, b:{text:"혼자만의 시간이 더 필요하다는 느낌이 든다",val:"I"} },
+  { dim:"S vs N", text:"새로운 프로젝트를 시작할 때 나는...", a:{text:"구체적인 단계와 실행 계획부터 세운다",val:"S"}, b:{text:"큰 그림과 가능성을 먼저 상상한다",val:"N"} },
+  { dim:"S vs N", text:"나는 주로...", a:{text:"현재의 사실과 경험에 집중한다",val:"S"}, b:{text:"미래의 가능성과 패턴에 집중한다",val:"N"} },
+  { dim:"T vs F", text:"친구가 힘든 결정을 내려야 할 때, 나는...", a:{text:"최선의 논리적 해결책을 제시해준다",val:"T"}, b:{text:"먼저 감정을 들어주고 공감한다",val:"F"} },
+  { dim:"T vs F", text:"갈등이 생겼을 때 나는...", a:{text:"공정한 원칙에 따라 해결하려 한다",val:"T"}, b:{text:"모두의 감정을 고려해 조화를 찾으려 한다",val:"F"} },
+  { dim:"J vs P", text:"나의 작업 공간/책상은...", a:{text:"정리정돈이 잘 되어 있다",val:"J"}, b:{text:"창의적 혼돈 상태다",val:"P"} },
+  { dim:"J vs P", text:"여행을 갈 때 나는...", a:{text:"일정과 예약을 미리 다 정해놓는다",val:"J"}, b:{text:"즉흥적으로 결정하는 걸 즐긴다",val:"P"} },
+  { dim:"E vs I", text:"나는 아이디어를 생각할 때...", a:{text:"다른 사람들과 이야기하면서 발전시킨다",val:"E"}, b:{text:"혼자 조용히 생각하며 발전시킨다",val:"I"} },
+  { dim:"S vs N", text:"대화할 때 나는...", a:{text:"구체적인 사실과 세부사항을 좋아한다",val:"S"}, b:{text:"은유나 추상적 개념 이야기를 즐긴다",val:"N"} },
+  { dim:"T vs F", text:"비판을 받을 때 나는...", a:{text:"내용의 논리적 타당성을 먼저 따진다",val:"T"}, b:{text:"감정적으로 영향을 받는다",val:"F"} },
+  { dim:"J vs P", text:"데드라인에 대해 나는...", a:{text:"미리 완료하는 것이 중요하다",val:"J"}, b:{text:"마감 직전에 집중력이 올라간다",val:"P"} }
+];
+
+let currentQ = 0;
+let answers = {};
+let scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+
+function initTest() {
+  currentQ = 0; answers = {};
+  scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  document.getElementById('test-content').style.display = '';
+  document.getElementById('result-content').style.display = 'none';
+  renderQ();
+}
+
+function renderQ() {
+  const q = QUESTIONS[currentQ];
+  const progress = ((currentQ+1)/QUESTIONS.length)*100;
+  document.getElementById('progress-bar').style.width = progress+'%';
+  document.getElementById('q-dim').textContent = q.dim;
+  document.getElementById('q-num').textContent = `질문 ${currentQ+1} / ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  const sel = answers[currentQ];
+  document.getElementById('options').innerHTML = `
+    <div class="option ${sel==='a'?'selected':''}" onclick="selectOpt('a')">
+      <div class="option-letter">A</div>
+      <div class="option-text">${q.a.text}</div>
+    </div>
+    <div class="option ${sel==='b'?'selected':''}" onclick="selectOpt('b')">
+      <div class="option-letter">B</div>
+      <div class="option-text">${q.b.text}</div>
+    </div>
+  `;
+  document.getElementById('btn-prev').style.opacity = currentQ===0?'0.3':'1';
+  document.getElementById('btn-next').textContent = currentQ===QUESTIONS.length-1 ? '결과 보기 →' : '다음 →';
+}
+
+function selectOpt(opt) {
+  answers[currentQ] = opt;
+  renderQ();
+}
+
+function prevQ() {
+  if(currentQ>0) { currentQ--; renderQ(); }
+}
+
+function nextQ() {
+  if(!answers[currentQ]) { return; }
+  if(currentQ < QUESTIONS.length-1) {
+    currentQ++; renderQ();
+  } else {
+    calcResult();
+  }
+}
+
+function calcResult() {
+  scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  QUESTIONS.forEach((q,i) => {
+    const opt = answers[i];
+    if(opt) {
+      const val = opt==='a' ? q.a.val : q.b.val;
+      scores[val]++;
+    }
+  });
+  const type = (scores.E>=scores.I?'E':'I') + (scores.S>=scores.N?'S':'N') + (scores.T>=scores.F?'T':'F') + (scores.J>=scores.P?'J':'P');
+  showResult(type);
+}
+
+function showResult(type) {
+  const info = MBTI_TYPES[type] || MBTI_TYPES['INFJ'];
+  const total = QUESTIONS.length / 4;
+  const eScore = Math.round(scores.E/(scores.E+scores.I)*100);
+  const sScore = Math.round(scores.S/(scores.S+scores.N)*100);
+  const tScore = Math.round(scores.T/(scores.T+scores.F)*100);
+  const jScore = Math.round(scores.J/(scores.J+scores.P)*100);
+
+  document.getElementById('test-content').style.display = 'none';
+  const rc = document.getElementById('result-content');
+  rc.style.display = '';
+  rc.innerHTML = `
+    <div class="result-hero">
+      <div style="font-size:13px;letter-spacing:3px;color:var(--text3);margin-bottom:16px;font-family:'DM Mono',monospace">YOUR TYPE</div>
+      <div class="mbti-badge" style="color:${info.color}">${type}</div>
+      <div class="result-type-name">${info.name}</div>
+      <p class="result-tagline">${info.desc}</p>
+    </div>
+    <div class="traits-grid">
+      ${makeTraitCard('에너지','E','I',eScore,'#a78bfa')}
+      ${makeTraitCard('인식','S','N',sScore,'#2dd4bf')}
+      ${makeTraitCard('판단','T','F',tScore,'#fbbf24')}
+      ${makeTraitCard('생활양식','J','P',jScore,'#f472b6')}
+    </div>
+    <div class="ai-section">
+      <div class="ai-section-header">
+        <span class="ai-badge">✦ AI 분석</span>
+        <span style="font-size:14px;color:var(--text2);font-weight:300">맞춤형 성격 인사이트</span>
+      </div>
+      <div id="ai-analysis-content">
+        <div class="ai-loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="margin-left:8px">분석 중...</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" onclick="showPage('compat')">궁합 확인하기 →</button>
+      <button class="btn-secondary" onclick="initTest()">다시 테스트하기</button>
+    </div>
+  `;
+  fetchAIAnalysis(type, info);
+}
+
+function makeTraitCard(label, left, right, leftPct, color) {
+  return `<div class="trait-card">
+    <div class="trait-label">${label}</div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+      <span style="color:var(--text)">${left} ${leftPct}%</span>
+      <span style="color:var(--text3)">${right} ${100-leftPct}%</span>
+    </div>
+    <div class="trait-bar-wrap">
+      <div class="trait-bar" style="width:${leftPct}%;background:${color}"></div>
+    </div>
+  </div>`;
+}
+
+async function fetchAIAnalysis(type, info) {
+  const el = document.getElementById('ai-analysis-content');
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:"당신은 MBTI 전문 심리 분석가입니다. 주어진 MBTI 유형에 대해 깊이 있고 공감 가는 분석을 한국어로 제공하세요. 마크다운 형식 없이 자연스러운 문단으로 작성하세요. 약 200자 내외로 간결하게.",
+        messages:[{role:"user",content:`${type} (${info.name}) 유형에 대해 핵심 강점, 성장 포인트, 인간관계에서의 특성을 포함해 분석해주세요.`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || "분석을 불러올 수 없습니다.";
+    el.innerHTML = `<div class="ai-content">${text}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="ai-content" style="color:var(--text3)">AI 분석 서비스에 일시적으로 연결할 수 없습니다.<br>${type} 유형은 ${info.desc}</div>`;
+  }
+}
+
+// TYPES PAGE
+function buildTypesGrid(filter='all') {
+  const grid = document.getElementById('types-grid');
+  const groupNames = { analyst:'분석가', diplomat:'외교관', sentinel:'관리자', explorer:'탐험가' };
+  const groupColors = { analyst:'var(--accent)', diplomat:'var(--teal)', sentinel:'var(--amber)', explorer:'var(--pink)' };
+  grid.innerHTML = Object.entries(MBTI_TYPES).filter(([k,v])=>filter==='all'||v.group===filter).map(([code,info])=>`
+    <div class="type-card" onclick="openTypeModal('${code}')">
+      <div class="type-group-tag" style="background:rgba(255,255,255,0.05);color:${groupColors[info.group]};font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px">${groupNames[info.group]}</div>
+      <div class="type-card-code" style="color:${groupColors[info.group]}">${code}</div>
+      <div class="type-card-name">${info.name}</div>
+      <div class="type-card-role">${info.role}</div>
+    </div>
+  `).join('');
+}
+
+function filterTypes(group, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildTypesGrid(group);
+}
+
+function openTypeModal(code) {
+  const info = MBTI_TYPES[code];
+  const groupColors = { analyst:'var(--accent)', diplomat:'var(--teal)', sentinel:'var(--amber)', explorer:'var(--pink)' };
+  const c = groupColors[info.group];
+  document.getElementById('modal-content').innerHTML = `
+    <button class="modal-close" onclick="document.getElementById('type-modal').classList.remove('open')">✕</button>
+    <div style="display:inline-block;background:rgba(255,255,255,0.05);border-radius:12px;padding:4px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:${c};margin-bottom:12px">${info.role.toUpperCase()}</div>
+    <h2 style="color:${c}">${code}</h2>
+    <h3>${info.name}</h3>
+    <p>${info.desc}</p>
+    <div class="trait-pills">
+      ${info.traits.map(t=>`<span class="pill" style="background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid var(--border)">${t}</span>`).join('')}
+    </div>
+    <div class="modal-section">
+      <h4>궁합</h4>
+      <div class="compat-chips">
+        ${info.great.map(t=>`<span class="compat-chip great">${t} ✦</span>`).join('')}
+        ${info.good.map(t=>`<span class="compat-chip good">${t}</span>`).join('')}
+        ${info.challenge.map(t=>`<span class="compat-chip challenge">${t}</span>`).join('')}
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">✦ 이상적 · 노란색 좋음 · 회색 도전적</div>
+    </div>
+    <div class="modal-section">
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="document.getElementById('type-modal').classList.remove('open');document.getElementById('compat-a').value='${code}';showPage('compat');calcCompat()">이 유형으로 궁합 보기 →</button>
+    </div>
+  `;
+  document.getElementById('type-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if(e.target.id==='type-modal') document.getElementById('type-modal').classList.remove('open');
+}
+
+// COMPAT PAGE
+const COMPAT_DATA = {
+  same: { score:72, label:"유사한 영혼", color:"var(--amber)", tags:["공통점 많음","이해도 높음"], desc:"같은 유형끼리는 서로를 깊이 이해하지만, 때로는 맹점도 공유합니다. 성장을 위해 다양한 관점을 함께 탐색하세요." },
+  great: { score:92, label:"이상적인 짝", color:"var(--teal)", tags:["천생연분","높은 시너지"], desc:"서로를 완벽히 보완하는 조합입니다. 차이점이 오히려 강점이 되며, 함께할 때 놀라운 시너지를 발휘합니다." },
+  good: { score:78, label:"좋은 궁합", color:"var(--accent)", tags:["좋은 이해","약간의 노력"], desc:"상호 이해와 약간의 노력으로 훌륭한 관계를 만들 수 있습니다. 서로의 다름을 존중할 때 빛을 발합니다." },
+  ok: { score:60, label:"성장하는 관계", color:"var(--amber)", tags:["차이 극복 필요","성장 기회"], desc:"뚜렷한 차이가 있지만, 서로를 이해하려는 노력이 큰 성장을 가져다 줍니다. 인내와 소통이 열쇠입니다." },
+  hard: { score:42, label:"도전적인 관계", color:"var(--red)", tags:["큰 차이","소통 노력 필요"], desc:"근본적인 차이로 갈등이 생길 수 있습니다. 하지만 서로를 이해하면 가장 큰 성장을 선물하는 관계가 될 수 있습니다." }
+};
+
+function getCompatLevel(a, b) {
+  if(a===b) return 'same';
+  const infoA = MBTI_TYPES[a]; const infoB = MBTI_TYPES[b];
+  if(infoA.great.includes(b)||infoB.great.includes(a)) return 'great';
+  if(infoA.good.includes(b)||infoB.good.includes(a)) return 'good';
+  if(infoA.challenge.includes(b)||infoB.challenge.includes(a)) return 'hard';
+  return 'ok';
+}
+
+function calcCompat() {
+  const a = document.getElementById('compat-a').value;
+  const b = document.getElementById('compat-b').value;
+  if(!a||!b) return;
+  const level = getCompatLevel(a,b);
+  const data = COMPAT_DATA[level];
+  const circ = 2*Math.PI*50;
+  const dash = (data.score/100)*circ;
+  document.getElementById('compat-result').innerHTML = `
+    <div class="compat-ring">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="8"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="${data.color}" stroke-width="8"
+          stroke-dasharray="${dash} ${circ}" stroke-linecap="round" style="transition:stroke-dasharray 1s ease"/>
+      </svg>
+      <div class="compat-ring-text" style="color:${data.color}">${data.score}</div>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;margin-bottom:6px">${a} <span style="color:var(--text3)">×</span> ${b}</div>
+    <div class="compat-label">${data.label}</div>
+    <div class="compat-tags">${data.tags.map(t=>`<span class="compat-tag" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text2)">${t}</span>`).join('')}</div>
+    <p class="compat-desc">${data.desc}</p>
+  `;
+}
+
+function buildCompatSelects() {
+  const opts = Object.entries(MBTI_TYPES).map(([code,info])=>`<option value="${code}">${code} — ${info.name}</option>`).join('');
+  ['compat-a','compat-b'].forEach(id=>{
+    const sel = document.getElementById(id);
+    sel.innerHTML = '<option value="">유형 선택</option>'+opts;
+  });
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const idx = ['home','test','types','compat'].indexOf(name);
+  if(idx>=0) tabs[idx].classList.add('active');
+  if(name==='test' && !document.getElementById('test-content').style.display.includes('none')) initTest();
+  if(name==='types') buildTypesGrid();
+}
+
+buildTypesGrid();
+buildCompatSelects();
+initTest();
+</script>
+</body>
+</html>
